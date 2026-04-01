@@ -1,0 +1,13 @@
+feature,importance
+filler_count,0.35422122
+total_pauses,0.0013339726
+long_pauses,0.36506662
+avg_pause_ms,0.0016284403
+consecutive_reps,0.00013696462
+syllable_count,0.0011554714
+stress,0.0010569223
+speech_rate,0.22030199
+pause_ratio,0.0005298029
+repetition_rate,0.0010989724
+vocab_diversity,0.052289635
+speech_duration,0.0011799785
