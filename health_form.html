@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Health Survey</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f3f6fb;
+padding:40px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+max-width:600px;
+margin:auto;
+box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+margin-bottom:20px;
+}
+
+button{
+padding:12px 20px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Health Survey</h2>
+
+<form method="POST" action="/submit">
+
+<label>Name</label>
+<input name="name">
+
+<label>Age</label>
+<input name="age">
+
+<label>Gender</label>
+<select name="gender">
+<option>Male</option>
+<option>Female</option>
+</select>
+
+<label>Sleep Hours</label>
+<input name="sleep">
+
+<label>Stress Level</label>
+<select name="stress">
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+
+<label>Diet</label>
+<input name="diet">
+
+<label>Screen Time (hours)</label>
+<input name="screen_time">
+
+<label>Exercise</label>
+<input name="exercise">
+
+<label>Symptoms</label>
+<input name="symptoms">
+
+<button type="submit">Submit</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

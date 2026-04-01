@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Hesitation & Stammer Detector — Precise Syllable Detection</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+/* Reference screenshot (local): /mnt/data/Screenshot (11).png */
+:root{--bg-0:#05060a;--accent:#00f0ff;--accent-2:#8a2be2;--muted:#9aa6b2}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+*{box-sizing:border-box} html,body{height:100%} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:radial-gradient(1200px 600px at 10% 10%, rgba(0,240,255,0.03), transparent 6%),radial-gradient(900px 400px at 90% 90%, rgba(138,43,226,0.03), transparent 8%),linear-gradient(180deg,var(--bg-0), #071027);display:flex;align-items:flex-start;justify-content:center;padding:28px;color:var(--muted)}
+.container{width:100%;max-width:980px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(8px);border-radius:14px;padding:22px;border:1px solid rgba(255,255,255,0.04)}
+.row{display:flex;gap:12px;align-items:center}
+h1{margin:0;font-size:18px;color:transparent;background:linear-gradient(90deg,var(--accent), var(--accent-2));-webkit-background-clip:text;background-clip:text;font-weight:800}
+#paragraph{margin-top:12px;padding:16px;border-radius:10px;background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(255,255,255,0.02));border:1px solid rgba(0,240,255,0.06);color:#cfefff;font-size:14px}
+.controls{margin-top:14px;display:flex;gap:10px;align-items:center}
+button{cursor:pointer;border:0;padding:10px 14px;border-radius:10px;font-weight:700;transition:all .18s ease}
+.primary{background:linear-gradient(90deg,var(--accent), #73f2ff);color:#021225;box-shadow:0 8px 30px rgba(0,240,255,0.12)}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+audio{width:100%;margin-top:12px;border-radius:8px;outline:1px solid rgba(0,240,255,0.04);background:transparent}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.metric{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase}
+.value{font-weight:800;margin-top:6px;color:#e6f9ff;font-size:16px}
+.examples{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(0,0,0,0.45), rgba(255,255,255,0.01));border:1px solid rgba(138,43,226,0.06);color:#cfefff}
+.footer{margin-top:14px;color:var(--muted);font-size:13px}
+.recording{margin-bottom:14px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+.record-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.record-meta strong{color:#e6f9ff}
+.record-metrics{margin-top:8px;font-size:13px;color:var(--muted)}
+.topbar{
+width:100%;
+background:#1e293b;
+padding:12px 20px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.topbar button{
+background:#2563eb;
+color:white;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+cursor:pointer;
+font-size:14px;
+}
+
+.topbar button:hover{
+background:#1e40af;
+}
+@media (max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.metrics{grid-template-columns:1fr}.controls{flex-direction:column}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="topbar">
+<button onclick="goHome()">⬅ Back to Dashboard</button>
+</div>
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h1>Cognitive Voice Detection</h1>
+          <div style="color:var(--muted);font-size:13px">Improved, precise detection for syllable-style repeats</div>
+        </div>
+
+        <div><button id="toggleExamples" class="ghost">Show Syllable Examples</button></div>
+      </div>
+
+      <div id="paragraph">Technology enhances human capability by enabling faster communication, smarter decision-making, and easier access to information. As innovation continues, people adapt by learning new skills and improving the way they solve problems.</div>
+
+      <div class="controls">
+        <button id="startBtn" class="primary">Start Reading</button>
+        <button id="stopBtn" class="ghost" disabled>Stop</button>
+        <div style="flex:1"></div>
+        <small style="color:var(--muted)">Use Chrome/Edge; allow microphone.</small>
+      </div>
+
+      <audio id="playback" controls></audio>
+
+      <div class="metrics">
+        <div class="metric"><div class="label">Total Pauses</div><div id="m-pauses" class="value">—</div></div>
+        <div class="metric"><div class="label">Long Pauses (&gt;900ms)</div><div id="m-long" class="value">—</div></div>
+        <div class="metric"><div class="label">Avg Pause (ms)</div><div id="m-avg" class="value">—</div></div>
+
+        <div class="metric"><div class="label">Word Repetitions</div><div id="m-words" class="value">—</div></div>
+        <div class="metric"><div class="label">Syllable-style Repeats</div><div id="m-syll" class="value">—</div></div>
+        <div class="metric"><div class="label">Filler Words</div><div id="m-fill" class="value">—</div></div>
+
+        <div class="metric"><div class="label">Stress (Pitch)</div><div id="m-stress" class="value">—</div></div>
+        <div class="metric"><div class="label">Transcript</div><div id="m-trans" class="value" style="font-size:13px;color:var(--muted)">—</div></div>
+        <div class="metric"><div class="label">Final Level</div><div id="m-level" class="value">—</div></div>
+      </div>
+
+      <div id="examples" class="examples" style="display:none"></div>
+
+      <div class="footer">Note: improved syllable detection — toggle examples to verify matches.</div>
+    </div>
+
+    <h3 style="color:#cfefff;margin-top:18px">Saved Recordings</h3>
+    <div id="recordingsList" style="margin-top:8px;color:var(--muted)">Loading…</div>
+    <h3>AI Cognitive Analysis Result</h3>
+
+      <p>Risk Level: <span id="risk_level">-</span></p>
+      <p>Confidence: <span id="confidence">-</span>%</p>
+      <p>Cognitive Score: <span id="cognitive_score">-</span></p>
+
+    <h4>Reasons</h4>
+    <ul id="reasons"></ul>
+  </div>
+
+<script>
+/* Frontend client (sends all metrics to backend) */
+/* Reference screenshot (local): /mnt/data/Screenshot (11).png */
+const BACKEND_UPLOAD_URL = "/upload";
+const BACKEND_RECORDINGS_URL = "/recordings";
+
+
+
+function goHome(){
+window.location.href="/homepage.html";
+}
+
+
+
+let audioContext, analyser, micSource, processor;
+let mediaRecorder, audioChunks = [];
+let silenceTimes = [], silenceStart = null;
+let recognition, finalTranscriptRaw = "", interimTranscript = "";
+let pitchValues = [];
+
+// metric globals (set by runAnalysis)
+let metric_totalPauses = null;
+let metric_longPauses = null;
+let metric_avgPauseMs = null;
+let metric_consecutiveReps = null;
+let metric_syllableCount = null;
+let metric_fillerCount = null;
+let metric_stress = null;
+let metric_level = null;
+
+const FILLERS = ["um","uh","er","ah","like","you know","hmm","mm","mmm","so","well"];
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const toggleExamplesBtn = document.getElementById('toggleExamples');
+const examplesDiv = document.getElementById('examples');
+
+
+toggleExamplesBtn.addEventListener('click', () => {
+  examplesDiv.style.display = examplesDiv.style.display === 'block' ? 'none' : 'block';
+  toggleExamplesBtn.textContent = examplesDiv.style.display === 'block' ? 'Hide Syllable Examples' : 'Show Syllable Examples';
+});
+startBtn.addEventListener('click', startListening);
+stopBtn.addEventListener('click', stopListening);
+
+function normalize(raw){ if(!raw) return ''; return raw.replace(/[“”‘’"(),.?;:!]/g,'').replace(/\s+/g,' ').trim().toLowerCase(); }
+
+
+// detection helpers (kept from your original logic)
+function detectSyllableRepeatAt(words, idx, rawTranscript){
+  const w = words[idx] || ""; const next = words[idx+1] || ""; const prev = words[idx-1] || "";
+  function isSmallFragment(s){ return /^[a-z]{1,3}$/i.test(s); }
+  if(rawTranscript && /([a-z]{1,3})([-\s]\1){1,}/i.test(rawTranscript)) {
+    const hyphenRegex = /([a-z]{1,3})([-\s]\1){1,}([-/s]?[a-z]*)?/ig;
+    let m;
+    while((m = hyphenRegex.exec(rawTranscript)) !== null){
+      const fragment = m[1].toLowerCase();
+      const repeated = (m[0].match(new RegExp(fragment,'ig')) || []).length;
+      if(repeated >= 2){
+        if(w.includes(fragment) || next.startsWith(fragment) || prev.endsWith(fragment)) {
+          return `${m[0].trim()} (fragment="${fragment}", repeats=${repeated})`;
+        }
+      }
+    }
+  }
+  if(isSmallFragment(w)) {
+    if(next && next === w) {
+      const following = words[idx+2] || "";
+      if(following && following.startsWith(w)) return `adjacent repeat: "${w} ${next} ${following}"`;
+      if(words[idx+2] && isSmallFragment(words[idx+2])) return `adjacent small-token repeat: "${w} ${next} ${words[idx+2]}"`;
+      if(words[idx+2] && words[idx+2].startsWith(w)) return `adjacent repeat + continuation: "${w} ${next} ${words[idx+2]}"`;
+    }
+  }
+  for(let len=1; len<=3; len++){
+    const frag = w.slice(0,len);
+    if(!frag) continue;
+    const repPattern = new RegExp('^(' + frag.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&') + '){2,}', 'i');
+    if(repPattern.test(w) && frag.length <= 3){ if(w.length >= frag.length*2 + 1) return `internal repeat: "${w}" (frag="${frag}")`; }
+  }
+  if(/^([bcdfghjklmnpqrstvwxyz][aeiou]){2,}/i.test(w)) { const frag = w.slice(0,2); return `CV repeat inside "${w}" (frag="${frag}")`; }
+  if(/^[a-z]{1,3}-[a-z]+$/i.test(words[idx])) {
+    const parts = words[idx].split('-');
+    if(parts.length>=2 && parts[0] === parts[1].slice(0,parts[0].length)) return `hyphen-stagger: "${words[idx]}" (frag="${parts[0]}")`;
+  }
+  if(isSmallFragment(w) && next && next.startsWith(w) && next.length > w.length) {
+    if(prev === w || (words[idx+2] && words[idx+2].startsWith(w))) return `fragment + continuation: "${w} ${next}" (frag="${w}")`;
+  }
+  return null;
+}
+function getSyllableExamples(words, rawTranscript){
+  const examples = [];
+  for(let i=0;i<words.length;i++){ const ex = detectSyllableRepeatAt(words, i, rawTranscript); if(ex) examples.push({pos: i+1, example: ex, token: words[i]}); }
+  const unique=[]; const seen=new Set(); examples.forEach(e=>{ const key=`${e.token}::${e.example}`; if(!seen.has(key)){ seen.add(key); unique.push(e); }});
+  return unique;
+}
+
+// START / STOP / RECORDING
+async function startListening(){
+  audioChunks=[]; silenceTimes=[]; silenceStart=null; finalTranscriptRaw=""; interimTranscript=""; pitchValues=[];
+  // reset metric globals
+  metric_totalPauses = null; metric_longPauses = null; metric_avgPauseMs = null; metric_consecutiveReps = null;
+  metric_syllableCount = null; metric_fillerCount = null; metric_stress = null; metric_level = null;
+
+  updateUIWaiting(); document.getElementById('playback').src='';
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if(e.data && e.data.size>0) audioChunks.push(e.data); };
+
+mediaRecorder.onstop = async () => {
+  const blob = new Blob(audioChunks, { type: 'audio/webm' });
+  document.getElementById('playback').src = URL.createObjectURL(blob);
+
+  // Wait for STT finals and for runAnalysis
+  await new Promise(r => setTimeout(r, 1000));
+
+  try {
+    const fd = new FormData();
+    fd.append('audio', blob, `rec-${Date.now()}.webm`);
+    fd.append('userId', 'patient-123');
+
+    const transcriptToSend =
+      (finalTranscriptRaw && finalTranscriptRaw.trim())
+        ? finalTranscriptRaw.trim()
+        : (interimTranscript && interimTranscript.trim()
+            ? interimTranscript.trim()
+            : "");
+
+    fd.append('transcript', transcriptToSend);
+
+    // existing metrics
+    if(metric_totalPauses !== null) fd.append('total_pauses', metric_totalPauses);
+    if(metric_longPauses !== null) fd.append('long_pauses', metric_longPauses);
+    if(metric_avgPauseMs !== null) fd.append('avg_pause_ms', metric_avgPauseMs);
+    if(metric_consecutiveReps !== null) fd.append('consecutive_reps', metric_consecutiveReps);
+    if(metric_syllableCount !== null) fd.append('syllable_count', metric_syllableCount);
+    if(metric_fillerCount !== null) fd.append('filler_count', metric_fillerCount);
+    if(metric_stress) fd.append('stress', metric_stress);
+    if(metric_level) fd.append('level', metric_level);
+
+    const resp = await fetch(BACKEND_UPLOAD_URL, { method: 'POST', body: fd });
+
+    if(!resp.ok){
+     throw new Error("Server returned " + resp.status);
+    }
+
+    const json = await resp.json();
+    console.log('upload response:', json);
+
+    if (json && json.cognitive_score) {
+
+      // EXISTING METRIC UI
+      if(json.analysis){
+        if(typeof json.analysis.filler_count !== 'undefined')
+          document.getElementById('m-fill').textContent = json.analysis.filler_count;
+
+        if(json.analysis.level)
+          document.getElementById('m-level').textContent = json.analysis.level;
+      }
+
+      if(json.db_row){
+        if(typeof json.db_row.total_pauses !== 'undefined' && json.db_row.total_pauses !== null)
+          document.getElementById('m-pauses').textContent = json.db_row.total_pauses;
+
+        if(typeof json.db_row.long_pauses !== 'undefined' && json.db_row.long_pauses !== null)
+          document.getElementById('m-long').textContent = json.db_row.long_pauses;
+
+        if(typeof json.db_row.avg_pause_ms !== 'undefined' && json.db_row.avg_pause_ms !== null)
+          document.getElementById('m-avg').textContent = Math.round(json.db_row.avg_pause_ms);
+
+        if(typeof json.db_row.syllable_count !== 'undefined' && json.db_row.syllable_count !== null)
+          document.getElementById('m-syll').textContent = json.db_row.syllable_count;
+
+        if(typeof json.db_row.stress !== 'undefined' && json.db_row.stress !== null)
+          document.getElementById('m-stress').textContent = json.db_row.stress;
+
+        if(json.db_row.transcript)
+          document.getElementById('m-trans').textContent =
+            json.db_row.transcript.length > 120
+              ? json.db_row.transcript.slice(0,120) + '…'
+              : json.db_row.transcript;
+      }
+
+      // ⭐ NEW AI RESULT DISPLAY
+      if(json.risk_level){
+        const riskEl = document.getElementById('risk_level');
+        if(riskEl) riskEl.textContent = json.risk_level;
+      }
+
+      if(typeof json.confidence !== 'undefined'){
+        const confEl = document.getElementById('confidence');
+        if(confEl) confEl.textContent = json.confidence + "%";
+      }
+
+      if(typeof json.cognitive_score !== 'undefined'){
+        const scoreEl = document.getElementById('cognitive_score');
+        if(scoreEl) scoreEl.textContent = json.cognitive_score;
+      }
+
+      if(json.reasons){
+        const list = document.getElementById('reasons');
+        if(list){
+          list.innerHTML = "";
+          json.reasons.forEach(r => {
+            const li = document.createElement("li");
+            li.textContent = r;
+            list.appendChild(li);
+          });
+        }
+      }
+
+      if(typeof loadRecordings === 'function') loadRecordings();
+
+      alert('Upload saved on server (id=' + json.id + ')');
+
+    } else {
+      alert('Upload failed: ' + (json.error || JSON.stringify(json)));
+    }
+
+  } catch (err) {
+    console.error('Upload failed', err);
+    alert('Upload failed — see console.');
+  }
+};
+    mediaRecorder.start();
+
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioContext.createAnalyser(); analyser.fftSize = 2048;
+    micSource = audioContext.createMediaStreamSource(stream);
+    processor = audioContext.createScriptProcessor(2048,1,1);
+    micSource.connect(analyser); analyser.connect(processor); processor.connect(audioContext.destination);
+
+    processor.onaudioprocess = (e) => {
+      const buffer = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(buffer);
+      let sum = 0; for(let i=0;i<buffer.length;i++) sum += buffer[i]*buffer[i];
+      const volume = Math.sqrt(sum / buffer.length);
+      if(volume < 0.01){
+        if(!silenceStart) silenceStart = Date.now();
+      } else {
+        if(silenceStart){
+          const pause = Date.now() - silenceStart;
+          if(pause > 80) silenceTimes.push(pause);
+        }
+        silenceStart = null;
+      }
+      const pitch = getPitch(buffer, audioContext.sampleRate || 44100);
+      if(pitch>60 && pitch<600) pitchValues.push(pitch);
+    };
+
+    window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!window.SpeechRecognition){ alert('SpeechRecognition not supported — transcript will be empty. Use Chrome/Edge.'); }
+    else {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      recognition.onresult = (e) => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; ++i) {
+          const res = e.results[i];
+          if (res.isFinal) {
+            const chunk = res[0].transcript.trim();
+            if (chunk) finalTranscriptRaw += (finalTranscriptRaw ? " " : "") + chunk;
+          } else {
+            interim += res[0].transcript.trim() + " ";
+          }
+        }
+        interimTranscript = interim.trim();
+        const combined = (finalTranscriptRaw + (interimTranscript ? " " + interimTranscript : "")).trim();
+        document.getElementById('m-trans').textContent = combined.length > 120 ? combined.slice(0,120) + '…' : combined;
+      };
+      recognition.onerror = (err) => console.warn('STT error', err);
+      recognition.start();
+    }
+
+    startBtn.disabled = true; stopBtn.disabled = false;
+    document.getElementById('m-trans').textContent = 'listening…';
+  } catch(err){
+    console.error(err); alert('Microphone access required. Allow microphone and retry.'); resetUI();
+  }
+}
+
+function getPitch(buffer, sampleRate){
+  let SIZE = buffer.length, bestOffset=-1, bestCorr=0;
+  for(let lag=2; lag<200; lag++){
+    let corr=0;
+    for(let i=0;i<SIZE-lag;i++) corr += buffer[i]*buffer[i+lag];
+    if(corr>bestCorr){ bestCorr=corr; bestOffset=lag; }
+  }
+  if(bestOffset>0 && bestCorr>0.01) return sampleRate / bestOffset;
+  return 0;
+}
+
+function stopListening(){
+  if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  if(recognition) try{ recognition.stop(); } catch(e){}
+  if(processor){ try{ processor.disconnect(); } catch{} processor.onaudioprocess = null; }
+  if(analyser) try{ analyser.disconnect(); } catch{}
+  if(micSource) try{ micSource.disconnect(); } catch{}
+  if(audioContext) audioContext.close().catch(()=>{});
+  startBtn.disabled = false; stopBtn.disabled = true;
+  // keep finalTranscriptRaw for upload; show preview
+  document.getElementById('m-trans').textContent = finalTranscriptRaw ? (finalTranscriptRaw.length>120 ? finalTranscriptRaw.slice(0,120)+'…' : finalTranscriptRaw) : '(none)';
+  // compute metrics (populate globals)
+  setTimeout(runAnalysis, 250);
+}
+
+function runAnalysis(){
+  const totalPauses = silenceTimes.length;
+  const longPauses = silenceTimes.filter(p => p > 900).length;
+  const avgPause = silenceTimes.length ? Math.round(silenceTimes.reduce((a,b)=>a+b)/silenceTimes.length) : 0;
+
+  const normalized = normalize(finalTranscriptRaw || "");
+  const words = normalized ? normalized.split(/\s+/) : [];
+
+  let consecutiveReps = 0;
+  for(let i=0;i<words.length-1;i++){
+    if(words[i] === words[i+1] && words[i].length>0){
+      let len = 2; i++;
+      while(i+1<words.length && words[i] === words[i+1]){ len++; i++; }
+      consecutiveReps += (len - 1);
+    }
+  }
+
+  const syllExamples = getSyllableExamples(words, finalTranscriptRaw);
+  const syllableCount = syllExamples.length;
+
+  let fillerCount = 0;
+  if(words.length){
+    const joined = words.join(' ');
+    for(const f of FILLERS){
+      const re = new RegExp('\\b' + f.replace(/\\s+/g,'\\\\s+') + '\\b','gi');
+      const matches = joined.match(re);
+      if(matches) fillerCount += matches.length;
+    }
+  }
+
+  let stress = 'Insufficient pitch data';
+  if(pitchValues.length > 10){
+    const mean = pitchValues.reduce((a,b)=>a+b)/pitchValues.length;
+    const variance = pitchValues.reduce((a,b)=>a + (b-mean)**2, 0)/pitchValues.length;
+    const std = Math.sqrt(variance);
+    stress = std > 35 ? 'High Stress' : std > 20 ? 'Moderate Stress' : 'Low Stress';
+  }
+
+  let level = 'Low';
+  if (longPauses >= 3 || consecutiveReps >= 5 || syllableCount >= 4 || fillerCount >= 7 || stress === 'High Stress') {
+    level = 'Very High';
+  } else if (longPauses >= 2 || consecutiveReps >= 3 || syllableCount >= 2 || fillerCount >= 4 || stress === 'Moderate Stress') {
+    level = 'High';
+  } else if (totalPauses >= 3 || consecutiveReps >= 1 || fillerCount >= 1) {
+    level = 'Moderate';
+  }
+
+  // set globals
+  metric_totalPauses = totalPauses;
+  metric_longPauses = longPauses;
+  metric_avgPauseMs = avgPause;
+  metric_consecutiveReps = consecutiveReps;
+  metric_syllableCount = syllableCount;
+  metric_fillerCount = fillerCount;
+  metric_stress = stress;
+  metric_level = level;
+
+  // update UI
+  document.getElementById('m-pauses').textContent = totalPauses;
+  document.getElementById('m-long').textContent = longPauses;
+  document.getElementById('m-avg').textContent = avgPause;
+  document.getElementById('m-words').textContent = consecutiveReps;
+  document.getElementById('m-syll').textContent = syllableCount;
+  document.getElementById('m-fill').textContent = fillerCount;
+  document.getElementById('m-stress').textContent = stress;
+  document.getElementById('m-level').textContent = level;
+
+  if(syllExamples.length){
+    examplesDiv.style.display = examplesDiv.style.display === 'block' ? 'block' : 'none';
+    examplesDiv.innerHTML = '<strong>Syllable repeat examples (most-likely):</strong><ul>' + syllExamples.slice(0,10).map(e => `<li>pos ${e.pos}: ${e.example}</li>`).join('') + '</ul>';
+  } else {
+    examplesDiv.innerHTML = '<em>No syllable repeats detected.</em>';
+    if(examplesDiv.style.display === 'block') examplesDiv.style.display = 'block';
+  }
+}
+
+function displayServerResults(json) {
+  if(!json) return;
+  if(json.original && json.original.saved_name) {
+    const saved = json.original.saved_name;
+    document.getElementById('m-trans').textContent = (document.getElementById('m-trans').textContent || '') + `\n\n[Saved: ${saved}]`;
+  }
+  if(json.analysis) {
+    if(typeof json.analysis.filler_count !== 'undefined') document.getElementById('m-fill').textContent = json.analysis.filler_count;
+    if(json.analysis.level) document.getElementById('m-level').textContent = json.analysis.level;
+  }
+  if(json.db_row){
+    if(typeof json.db_row.total_pauses !== 'undefined' && json.db_row.total_pauses !== null) document.getElementById('m-pauses').textContent = json.db_row.total_pauses;
+    if(typeof json.db_row.long_pauses !== 'undefined' && json.db_row.long_pauses !== null) document.getElementById('m-long').textContent = json.db_row.long_pauses;
+    if(typeof json.db_row.avg_pause_ms !== 'undefined' && json.db_row.avg_pause_ms !== null) document.getElementById('m-avg').textContent = Math.round(json.db_row.avg_pause_ms);
+    if(typeof json.db_row.syllable_count !== 'undefined' && json.db_row.syllable_count !== null) document.getElementById('m-syll').textContent = json.db_row.syllable_count;
+    if(typeof json.db_row.stress !== 'undefined' && json.db_row.stress !== null) document.getElementById('m-stress').textContent = json.db_row.stress;
+  }
+  loadRecordings();
+}
+
+async function loadRecordings() {
+  const listEl = document.getElementById('recordingsList');
+  listEl.innerHTML = 'Loading…';
+  try {
+    const res = await fetch(BACKEND_RECORDINGS_URL);
+    const json = await res.json();
+    if(!json.ok || !Array.isArray(json.recordings)) {
+      listEl.innerHTML = 'No recordings found.';
+      return;
+    }
+    if(json.recordings.length === 0) {
+      listEl.innerHTML = '<em>No recordings yet.</em>';
+      return;
+    }
+    const html = json.recordings.map(r => {
+      const created = new Date(r.created_at * 1000).toLocaleString();
+      const serverPlayUrl = `/uploads/${encodeURIComponent(r.saved_name)}`;
+      return `<div class="recording">
+        <div class="record-meta">
+          <strong>${r.saved_name}</strong>
+          <small style="color:var(--muted)"> — ${created}</small>
+          <span style="margin-left:auto;color:var(--muted)">${r.level ?? ''}</span>
+        </div>
+        <div style="margin-top:6px;color:var(--muted)">${r.transcript ? (r.transcript.length>240 ? r.transcript.slice(0,240)+'…' : r.transcript) : '<i>No transcript</i>'}</div>
+        <div style="margin-top:8px"><audio controls src="${serverPlayUrl}"></audio></div>
+        <div class="record-metrics">Pauses: ${r.total_pauses ?? '—'} | Long: ${r.long_pauses ?? '—'} | Avg(ms): ${r.avg_pause_ms ? Math.round(r.avg_pause_ms) : '—'} | Reps: ${r.consecutive_reps ?? '—'} | Syllables: ${r.syllable_count ?? '—'} | Filler: ${r.filler_count ?? '—'} | Stress: ${r.stress ?? '—'}</div>
+      </div>`;
+    }).join('');
+    listEl.innerHTML = html;
+  } catch (err) {
+    console.error('loadRecordings error', err);
+    listEl.innerHTML = 'Failed to load recordings (see console).';
+  }
+}
+
+function updateUIWaiting(){
+  ['m-pauses','m-long','m-avg','m-words','m-syll','m-fill','m-stress','m-trans','m-level'].forEach(id=>{ document.getElementById(id).textContent = '—'; });
+  document.getElementById('m-trans').textContent = 'listening…';
+  examplesDiv.style.display = 'none'; examplesDiv.innerHTML = '';
+}
+
+function resetUI(){ startBtn.disabled = false; stopBtn.disabled = true; examplesDiv.style.display = 'none'; }
+
+window.addEventListener('load', () => {
+  loadRecordings().catch(()=>{});
+}); 
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# create database table
+def init_db():
+    conn = sqlite3.connect("health.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS health_data(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        age INTEGER,
+        gender TEXT,
+        sleep INTEGER,
+        stress TEXT,
+        diet TEXT,
+        screen_time INTEGER,
+        exercise TEXT,
+        symptoms TEXT
+    )
+    """)
+
+    conn.commit()
+    conn.close()
+
+init_db()
+
+
+@app.route("/")
+def home():
+    return render_template("health_form.html")
+
+
+@app.route("/submit", methods=["POST"])
+def submit():
+
+    name = request.form["name"]
+    age = request.form["age"]
+    gender = request.form["gender"]
+    sleep = request.form["sleep"]
+    stress = request.form["stress"]
+    diet = request.form["diet"]
+    screen_time = request.form["screen_time"]
+    exercise = request.form["exercise"]
+    symptoms = request.form["symptoms"]
+
+    conn = sqlite3.connect("health.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    INSERT INTO health_data
+    (name, age, gender, sleep, stress, diet, screen_time, exercise, symptoms)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (name, age, gender, sleep, stress, diet, screen_time, exercise, symptoms))
+
+    conn.commit()
+    conn.close()
+
+    return "Data Saved Successfully"
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Health Lifestyle Form</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background:#f4f6f9;
+padding:40px;
+}
+
+.container{
+width:420px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+}
+
+label{
+font-weight:bold;
+display:block;
+margin-top:10px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"],
+select{
+width:100%;
+padding:8px;
+margin-top:5px;
+margin-bottom:15px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+.radio-group{
+display:flex;
+gap:20px;
+align-items:center;
+margin-top:5px;
+margin-bottom:15px;
+}
+
+.radio-group input{
+width:auto;
+margin-right:5px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:5px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#45a049;
+}
+</style>
+
+<script>
+function calculateAge(){
+
+let dob = document.getElementById("dob").value;
+
+if(dob=="") return;
+
+let birthDate = new Date(dob);
+let today = new Date();
+
+let age = today.getFullYear() - birthDate.getFullYear();
+
+let m = today.getMonth() - birthDate.getMonth();
+
+if(m < 0 || (m === 0 && today.getDate() < birthDate.getDate())){
+age--;
+}
+
+document.getElementById("age").value = age;
+
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Health Lifestyle Survey</h2>
+
+<form action="/submit" method="POST">
+
+<label>Name</label>
+<input type="text" name="name" required>
+
+<label>Date of Birth</label>
+<input type="date" id="dob" onchange="calculateAge()" required>
+
+<label>Age</label>
+<input type="text" id="age" name="age" readonly>
+
+<label>Gender</label>
+<div class="radio-group">
+<label><input type="radio" name="gender" value="Male"> Male</label>
+<label><input type="radio" name="gender" value="Female"> Female</label>
+<label><input type="radio" name="gender" value="Other"> Other</label>
+</div>
+
+<label>Sleep Duration (hours)</label>
+<input type="number" name="sleep" min="0" max="24">
+
+<label>Stress Level</label>
+<select name="stress">
+<option>Low</option>
+<option>Moderate</option>
+<option>High</option>
+</select>
+
+<label>Diet Type</label>
+<select name="diet">
+<option>Vegetarian</option>
+<option>Non-Vegetarian</option>
+<option>Vegan</option>
+</select>
+
+<label>Screen Time (hours/day)</label>
+<input type="number" name="screen_time">
+
+<label>Exercise Level</label>
+<select name="exercise">
+<option>Low</option>
+<option>Moderate</option>
+<option>High</option>
+</select>
+
+<label>Any Symptoms?</label>
+<div class="radio-group">
+<label><input type="radio" name="symptoms" value="Yes"> Yes</label>
+<label><input type="radio" name="symptoms" value="No"> No</label>
+</div>
+
+<button type="submit">Submit</button>
+<br></br>
+<button type="reset">Clear</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

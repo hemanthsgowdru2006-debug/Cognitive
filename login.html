@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Cognitive Disease Detection</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f4f6f9;
+}
+
+.header{
+background:#2c3e50;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+.container{
+display:flex;
+height:85vh;
+}
+
+.left{
+flex:1;
+padding:50px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.right{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.login-box{
+background:white;
+padding:40px;
+width:320px;
+border-radius:8px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:4px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#3498db;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.error{
+color:red;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>🧠 AI-Based Cognitive Disease Detection System</h1>
+</div>
+
+<div class="container">
+
+<div class="left">
+
+<h2>About the System</h2>
+
+<p>This platform analyzes memory, speech and eye movement patterns.</p>
+
+<div class="topic-info">
+
+<h3>System Highlights</h3>
+
+<ul>
+<li>Detects early signs of cognitive diseases</li>
+<li> Analyzes memory and speech patterns</li>
+<li> Uses AI for intelligent analysis</li>
+<li> Helps doctors in early diagnosis</li>
+<li> Monitors patient cognitive health</li>
+<li>Supports neurological research</li>
+</ul>
+
+</div>
+
+</div>
+<div class="right">
+
+<div class="login-box">
+
+<h3>Login</h3>
+
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+
+<p id="error" class="error"></p>
+
+<button onclick="login()">Login</button>
+
+<p>Don't have an account?</p>
+<a href="/register.html">Create Account</a>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+function login(){
+
+let email=document.getElementById("email").value;
+let password=document.getElementById("password").value;
+
+if(email=="" || password==""){
+document.getElementById("error").innerText="Enter email and password";
+return;
+}
+
+fetch("/login",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+email:email,
+password:password
+})
+})
+
+.then(res=>res.json())
+.then(user=>{
+
+console.log(user);   // helps debugging
+
+if(user.name){
+
+localStorage.setItem("name",user.name);
+localStorage.setItem("email",user.email);
+localStorage.setItem("age",user.age);
+
+window.location.href="homepage.html";
+
+}
+else{
+
+document.getElementById("error").innerText="Invalid email or password";
+
+}
+
+})
+
+.catch(err=>{
+console.log(err);
+});
+
+}
+
+</script>
+</body>
+</html>

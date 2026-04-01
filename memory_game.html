@@ -1,0 +1,1368 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+  <head> 
+    <meta charset="UTF-8"> 
+    <title>Memory Games</title> 
+    <style> 
+    * { 
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+       
+    body {
+      margin: 0;
+      min-height: 100vh; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      padding: 20px; 
+      background:
+        radial-gradient(circle at top, #3b0764 0, #020617 40%, #000000 90%);
+      color: #e5e7eb;
+    }
+    
+    .app{
+      width: 100%; 
+      max-width: 900px; 
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #000000 100%);
+      border-radius: 20px; 
+      box-shadow:
+        0 0 30px rgba(56,189,248,0.35),
+        0 0 60px rgba(147,51,234,0.35);
+      padding: 20px 24px 24px; 
+      max-height: 95vh; 
+      overflow-y: auto; 
+      border: 1px solid rgba(148,163,184,0.4);
+    } 
+      
+    /* Custom scrollbar */
+    .app::-webkit-scrollbar {
+      width: 8px;
+    }
+    .app::-webkit-scrollbar-track {
+      background: #020617;
+    }
+    .app::-webkit-scrollbar-thumb {
+      background: linear-gradient(#22d3ee, #a855f7);
+      border-radius: 999px;
+    }
+    
+    header {
+      margin-bottom: 10px;
+      text-align: center;
+    } 
+      
+    h1 {
+      margin: 0; 
+      font-size: 1.8rem; 
+      color: #e5e7eb; 
+      text-shadow: 0 0 10px rgba(56,189,248,0.9);
+    } 
+      
+    p.subtitle { 
+      font-size: 0.9rem; 
+      color: #9ca3af; 
+      margin-top: 4px; 
+      letter-spacing: 0.04em;
+    } 
+      
+    .card { 
+      margin-top: 12px; 
+      padding: 14px 16px; 
+      border-radius: 14px; 
+      background: radial-gradient(circle at top left, #020617 0, #020617 45%, #030712 100%);
+      border: 1px solid rgba(55,65,81,0.9); 
+      font-size: 0.95rem;
+      box-shadow: 0 0 18px rgba(15,23,42,0.8);
+      position: relative;
+      overflow: hidden;
+    } 
+
+    /* subtle glowing border accent */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      border: 1px solid transparent;
+      background: linear-gradient(
+        120deg,
+        rgba(34,211,238,0.2),
+        rgba(244,63,94,0.15),
+        rgba(129,140,248,0.25)
+      );
+      mix-blend-mode: screen;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .card-title {
+      margin: 0 0 6px; 
+      font-size: 1.1rem; 
+      font-weight: 600;
+      color: #f9fafb;
+      letter-spacing: 0.03em;
+    } 
+      
+    button { 
+      padding: 9px 14px; 
+      border-radius: 999px; 
+      border: 1px solid rgba(148,163,184,0.6); 
+      background: linear-gradient(90deg,#06b6d4,#8b5cf6); 
+      color: #0b1120; 
+      font-weight: 600; 
+      cursor: pointer; 
+      margin-top: 10px; 
+      font-size: 0.9rem; 
+      text-shadow: 0 0 6px rgba(15,23,42,0.8);
+      box-shadow:
+        0 0 10px rgba(6,182,212,0.75),
+        0 0 24px rgba(139,92,246,0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, background 0.12s ease;
+    } 
+      
+    button:hover:not(:disabled) { 
+      transform: translateY(-1px) scale(1.02);
+      filter: brightness(1.1);
+      box-shadow:
+        0 0 16px rgba(6,182,212,0.9),
+        0 0 30px rgba(139,92,246,0.9);
+    } 
+      
+    button:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 0 8px rgba(15,23,42,0.9);
+    }
+
+    button:disabled { 
+      background: radial-gradient(circle at top,#111827,#020617); 
+      color: #6b7280;
+      border-color: #111827;
+      cursor: not-allowed;
+      box-shadow: none;
+      text-shadow: none;
+    } 
+      
+    .btn-row { 
+      display: flex; 
+      gap: 8px; 
+      margin-top: 10px; 
+      flex-wrap: wrap;
+    } 
+      
+    input[type="text"] { 
+      width: 100%; 
+      padding: 8px 10px; 
+      border-radius: 8px; 
+      border: 1px solid rgba(148,163,184,0.7); 
+      font-size: 0.95rem; 
+      margin-top: 8px;
+      background: rgba(15,23,42,0.95);
+      color: #e5e7eb;
+      outline: none;
+      box-shadow: 0 0 12px rgba(15,23,42,0.9);
+      transition: border 0.12s ease, box-shadow 0.12s ease;
+    } 
+
+    input[type="text"]::placeholder {
+      color: #6b7280;
+    }
+
+    input[type="text"]:focus {
+      border-color: #22d3ee;
+      box-shadow:
+        0 0 12px rgba(34,211,238,0.6),
+        0 0 30px rgba(59,130,246,0.4);
+    }
+      
+    .final-card { 
+      margin-top: 20px; 
+      padding: 20px; 
+      background: radial-gradient(circle at top,#020617 0,#020617 40%,#0f172a 100%); 
+      border-radius: 16px; 
+      border: 1px solid rgba(56,189,248,0.7);
+      box-shadow:
+        0 0 18px rgba(56,189,248,0.7),
+        0 0 40px rgba(129,140,248,0.6);
+    } 
+      
+    .summary { 
+      margin-top: 10px; 
+      border-left: 4px solid #22d3ee; 
+      padding-left: 10px; 
+    } 
+      
+    /* IMAGE GAME STYLES */ 
+      
+    .photo-grid { 
+      display: grid; 
+      grid-template-columns: repeat(2, minmax(0, 1fr)); 
+      gap: 12px;
+      margin-top: 10px; 
+    } 
+      
+    .photo-card { 
+      position: relative; 
+      min-height: 90px; 
+      border-radius: 14px; 
+      padding: 10px; 
+      cursor: pointer; 
+      background: linear-gradient(135deg, #22d3ee, #a855f7); 
+      box-shadow:
+        0 0 16px rgba(34,211,238,0.6),
+        0 0 30px rgba(168,85,247,0.6); 
+      color: #0f172a; 
+      text-align: center; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      justify-content: center; 
+      transition: transform 0.15s ease, box-shadow 0.15s ease, outline 0.15s ease; 
+      outline: 2px solid transparent;
+      user-select: none;
+      font-size: 0.9rem; 
+    } 
+      
+    .photo-card:nth-child(2) { 
+      background: linear-gradient(135deg, #4ade80, #22d3ee); 
+      box-shadow:
+        0 0 16px rgba(74,222,128,0.6),
+        0 0 30px rgba(34,211,238,0.6); 
+    } 
+      
+    .photo-card:nth-child(3) { 
+      background: linear-gradient(135deg, #f97316, #eab308); 
+      box-shadow:
+        0 0 16px rgba(249,115,22,0.7),
+        0 0 30px rgba(234,179,8,0.7); 
+    } 
+      
+    .photo-card:nth-child(4) { 
+      background: linear-gradient(135deg, #fb7185, #ec4899); 
+      box-shadow:
+        0 0 16px rgba(251,113,133,0.7),
+        0 0 30px rgba(236,72,153,0.7); 
+    } 
+      
+    .photo-card:hover { 
+      transform: translateY(-2px) scale(1.02); 
+      box-shadow:
+        0 0 22px rgba(244,244,245,0.9),
+        0 0 40px rgba(56,189,248,0.9); 
+    } 
+      
+    .photo-card.selected { 
+      outline: 3px solid #facc15; 
+    } 
+      
+    .photo-emoji { 
+      font-size: 1.9rem; 
+      margin-bottom: 4px; 
+    } 
+      
+    .photo-label { 
+      font-size: 0.9rem; 
+      font-weight: 700; 
+    } 
+      
+    .photo-order-badge { 
+      position: absolute; 
+      top: 6px; 
+      left: 8px; 
+      background: rgba(15,23,42,0.9); 
+      color: #facc15; 
+      border-radius: 999px; 
+      padding: 2px 7px; 
+      font-size: 0.75rem; 
+      font-weight: 600; 
+      box-shadow: 0 0 10px rgba(250,204,21,0.8);
+    } 
+      
+    .section-heading{
+      margin-top: 22px; 
+      font-size: 1.1rem; 
+      font-weight: 700; 
+      color:#e5e7eb; 
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(129,140,248,0.9);
+    } 
+      
+    .pill{ 
+      display:inline-block; 
+      padding:2px 8px; 
+      border-radius:999px; 
+      font-size:0.75rem; 
+      background: radial-gradient(circle at top,#22d3ee,#6366f1); 
+      color:#020617; 
+      margin-left:4px; 
+      text-shadow: 0 0 6px rgba(15,23,42,0.8);
+      border: 1px solid rgba(15,23,42,0.9);
+      box-shadow: 0 0 10px rgba(56,189,248,0.8);
+    } 
+      
+    .inline-display{ 
+      font-weight:700; 
+      font-size:1.1rem; 
+      letter-spacing:0.08em; 
+      color:#f1f5f9;
+    } 
+      
+    .small-text{ 
+      font-size:0.85rem; 
+      color:#9ca3af; 
+    } 
+      
+    .name-row { 
+      display: flex; 
+      gap: 8px; 
+      align-items: center; 
+      margin-top: 8px; 
+    } 
+      
+    .name-row label { 
+      font-size: 0.9rem; 
+      color: #e5e7eb; 
+      min-width: 90px; 
+    } 
+
+    hr {
+      border: none;
+      border-top: 1px solid rgba(148,163,184,0.4);
+      margin-top: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Make result numbers pop */
+    #ov-overall {
+      color: #22d3ee;
+      text-shadow: 0 0 10px rgba(34,211,238,0.9);
+      font-size: 1.1rem;
+    }
+
+    #ov-category {
+      color: #a855f7;
+      text-shadow: 0 0 10px rgba(168,85,247,0.9);
+    }
+    .topbar{
+width:100%;
+background:#1e293b;
+padding:12px 20px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.topbar button{
+background:#2563eb;
+color:white;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+cursor:pointer;
+font-size:14px;
+}
+
+.topbar button:hover{
+background:#1e40af;
+}
+  
+    </style> 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head> 
+  <body> 
+    <div class="app"> 
+      
+      <header> 
+        <h1>Memory Games</h1>  
+      </header> 
+      
+      <!-- Patient Name --> 
+       <div class="topbar">
+<button onclick="goHome()">⬅ Back to Dashboard</button>
+</div>
+      <div class="card"> 
+        <h2 class="card-title">Basic Info</h2> 
+        <div class="name-row"> 
+          <label for="patient-name">Name:</label> 
+          <input type="text" id="patient-name" placeholder="Enter name"> 
+        </div> 
+        <p class="small-text" style="margin-top:6px;"> This name will be sent to the database along with game scores. If left empty, "Anonymous" will be used. </p> 
+      </div> 
+      
+      <!-- STEP 1: NUMBER SEQUENCE GAME --> 
+       <div class="card" id="number-game-card"> 
+        <h2 class="card-title">1: Number Sequence Game</h2> 
+        <p id="game-sequence">Click START to begin</p> 
+        <input type="text" id="game-input" disabled placeholder="Type sequence here (with or without spaces)"> 
+        <div class="btn-row"> 
+          <button id="btn-start" onclick="startGame()">Start</button> 
+          <button id="btn-submit" onclick="submitGame()" disabled>Submit</button> 
+        </div> 
+      </div> 
+      
+      <div class="card" id="result-card" style="display:none;"> 
+        <h3 class="card-title">Number Game Result</h3> 
+        <p><b>Score:</b> <span id="res-score"></span></p> 
+        <p><b>Category:</b> <span id="res-category"></span></p> 
+      </div> 
+      
+      <!-- STEP 2: IMAGE ORDER GAME --> 
+      <div class="card" id="image-game-card" style="display:none;"> 
+        <h2 class="card-title">2: Image Order Memory Game</h2> 
+        <p id="img-instruction">After completing game 1, click START to show images in order.</p> 
+        <div class="photo-grid" id="photo-container"></div> 
+        <div class="btn-row"> 
+          <button id="btn-img-start" onclick="startImageGame()" disabled>Start</button> 
+        </div> 
+      </div> 
+      
+      <div class="card" id="img-result-card" style="display:none;"> 
+        <h3 class="card-title">Image Game Result</h3> 
+        <p><b>Score:</b> <span id="img-score"></span></p> 
+        <p><b>Category:</b> <span id="img-category"></span></p> 
+      </div> 
+      
+     
+      <!-- STROOP TEST --> 
+      <div class="card" id="stroop-card" style="display:none;"> 
+        <h2 class="card-title">3.Stroop Color Test <span class="pill">Attention &amp; Inhibition</span></h2> 
+        <p class="small-text"> Choose the <b>color of the ink</b>, not the word. 10 trials. </p> 
+        <p class="inline-display" id="stroop-stimulus">---</p> 
+        <div class="btn-row"> 
+          <!-- keeping their base colors, neon bg will still look nice -->
+          <button onclick="stroopAnswer('red')" style="background:#ef4444;">Red</button> 
+          <button onclick="stroopAnswer('green')" style="background:#22c55e;">Green</button> 
+          <button onclick="stroopAnswer('blue')" style="background:#3b82f6;">Blue</button> 
+          <button onclick="stroopAnswer('gold')" style="background:#eab308;">Yellow</button> 
+        </div> 
+        
+        <div class="btn-row"> 
+          <button id="stroop-start" onclick="startStroop()">Start Stroop Test</button> 
+        </div> 
+        <p class="small-text" id="stroop-status">Not started.</p> 
+        
+        <p><b>Score:</b> <span id="stroop-score">-</span></p> 
+      </div> 
+      
+      <!-- TRAIL MAKING --> 
+      <div class="card" id="trail-card" style="display:none;"> 
+        <h2 class="card-title">4.Trail Making (1 → A → 2 → B…) <span class="pill">Executive Function</span></h2> 
+        <p class="small-text"> Click the buttons in order: 1, A, 2, B, 3, C, 4, D, 5, E. </p> 
+        <div class="btn-row" id="trail-buttons"></div> 
+        <div class="btn-row"> 
+          <button id="trail-start" onclick="startTrail()">Start Trail Test</button> 
+        </div> 
+        <p class="small-text" id="trail-status">Not started.</p> 
+        <p><b>Score:</b> <span id="trail-score">-</span></p> 
+      </div> 
+      
+      <!-- ODD-ONE-OUT --> 
+      <div class="card" id="odd-card" style="display:none;"> 
+        <h2 class="card-title">5.Odd-One-Out Logic Game <span class="pill">Reasoning</span></h2> 
+        <p class="small-text"> In each question, <b>three items belong together</b> and <b>one is different</b>. Click the item that does <b>NOT</b> belong to the group. </p> 
+        <p class="inline-display" id="odd-question">Click "Start" to begin.</p> 
+        <div class="btn-row" id="odd-options"></div> 
+        <div class="btn-row"> 
+          <button id="odd-start" onclick="startOddOneOut()">Start Odd-One-Out</button> 
+        </div> 
+        <p class="small-text" id="odd-status">Not started.</p> 
+        <p><b>Score:</b> <span id="odd-score">-</span></p> 
+      </div> 
+      
+      <!-- FINAL SUMMARY --> 
+       <div class="final-card" id="overall-summary" style="display:none;"> 
+        <h2 class="card-title">Final Cognitive Result (By Game)</h2> 
+        <div class="summary"> 
+          <p><b>Number Sequence:</b> <span id="ov-num">-</span></p>
+          <p class="small-text" id="ov-num-detail"></p> 
+          <p><b>Image Order:</b> <span id="ov-img">-</span></p> 
+          <p class="small-text" id="ov-img-detail"></p> 
+          <p><b>Stroop Test:</b> <span id="ov-stroop">-</span></p> 
+          <p class="small-text" id="ov-stroop-detail"></p> 
+          <p><b>Trail Making:</b> <span id="ov-trail">-</span></p> 
+          <p class="small-text" id="ov-trail-detail"></p> 
+          <p><b>Odd-One-Out:</b> <span id="ov-odd">-</span></p> 
+          <p class="small-text" id="ov-odd-detail"></p> 
+          <hr> 
+          <p><b>Overall Score (0–1):</b> <span id="ov-overall" style="font-weight:700;"></span></p> 
+          <p><b>Overall Category:</b> <span id="ov-category"></span></p> 
+          <p><b>Recommendation:</b> <span id="ov-reco"></span></p> 
+          <p class="small-text" style="margin-top:8px;"> Higher score = better performance. This is a <b>screening prototype</b>, not a medical diagnosis. </p> 
+          <h3>AI Feature Importance</h3>
+          <canvas id="importanceChart"></canvas>
+        </div> 
+      </div> 
+    </div> 
+
+  <script>
+    /* ========== GLOBAL SCORE VARIABLES ========== */
+    let numberScore = null;
+    let imageScore  = null;
+    let stroopScoreVal = null;
+    let trailScoreVal  = null;
+    let oddScoreVal    = null;
+
+    /* ========== STEP 1: NUMBER SEQUENCE GAME ========== */
+    function goHome(){
+window.location.href="/homepage.html";
+}
+    const seqEl = document.getElementById("game-sequence");
+    const inputEl = document.getElementById("game-input");
+    const btnStart = document.getElementById("btn-start");
+    const btnSubmit = document.getElementById("btn-submit");
+
+    const numberQuestionBank = [
+      { id: "n1", sequence: "3947" },
+      { id: "n2", sequence: "75291" },
+      { id: "n3", sequence: "8604" },
+      { id: "n4", sequence: "21983" },
+      { id: "n5", sequence: "571246" },
+      { id: "n6", sequence: "9037" },
+      { id: "n7", sequence: "48215" },
+      { id: "n8", sequence: "76092" },
+      { id: "n9", sequence: "3158" },
+      { id: "n10", sequence: "84931" },
+    ];
+
+    let numberSequence = "";
+    let numberStart = null;
+
+    function saveScore(score){
+
+fetch("/save_memory_score",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+user:"player",
+score:score
+})
+
+})
+.then(res=>res.json())
+.then(data=>{
+console.log("Memory score saved")
+})
+
+}
+
+    function startGame() {
+      const qIndex = Math.floor(Math.random() * numberQuestionBank.length);
+      const q = numberQuestionBank[qIndex];
+      numberSequence = q.sequence;
+
+      const spaced = numberSequence.split("").join(" ");
+      seqEl.textContent = "Memorize: " + spaced;
+
+      inputEl.value = "";
+      inputEl.disabled = true;
+      btnSubmit.disabled = true;
+      btnStart.disabled = true;
+
+      setTimeout(()=>{
+        seqEl.textContent = "Type the sequence (spaces allowed):";
+        inputEl.disabled = false;
+        inputEl.focus();
+        btnSubmit.disabled = false;
+        numberStart = Date.now();
+      },3000);
+    }
+
+    function submitGame(){
+      const ansRaw = inputEl.value.trim();
+      if(!ansRaw){
+        alert("Please type the sequence.");
+        return;
+      }
+
+      const ans = ansRaw.replace(/\s+/g, "");
+      const correct = ans === numberSequence ? 1 : 0;
+      const rt = Date.now() - numberStart;
+      const rtNorm = Math.min(rt/15000,1);
+
+      numberScore = 0.9*correct + 0.1*(1-rtNorm);
+
+      let cat = "";
+      if (numberScore >= 0.8) cat="No Problem";
+      else if (numberScore >= 0.4) cat="Mild Cognitive Issue";
+      else cat="Severe Cognitive Issue";
+
+      document.getElementById("res-score").textContent = numberScore.toFixed(2);
+      document.getElementById("res-category").textContent = cat;
+      document.getElementById("result-card").style.display = "block";
+
+      // show Step 2 (Image game)
+      const imageCard = document.getElementById("image-game-card");
+      imageCard.style.display = "block";
+      document.getElementById("btn-img-start").disabled = false;
+      imageCard.scrollIntoView({ behavior: "smooth" });
+
+      updateOverallSummary();
+    }
+
+    /* ========== STEP 2: IMAGE ORDER GAME ========== */
+
+    const photoContainer = document.getElementById("photo-container");
+    const imgResultCard = document.getElementById("img-result-card");
+    const btnImgStart = document.getElementById("btn-img-start");
+
+    const imageQuestionBank = [
+      [
+        {id:"q1_a", label:"🏠 Morning", desc:"Waking up at home"},
+        {id:"q1_b", label:"🍳 Breakfast", desc:"Eating breakfast"},
+        {id:"q1_c", label:"🚌 Bus", desc:"Going to work"},
+        {id:"q1_d", label:"💻 Office", desc:"Work at computer"},
+      ],
+      [
+        {id:"q2_a", label:"📚 Study", desc:"Reading books"},
+        {id:"q2_b", label:"✏ Notes", desc:"Writing notes"},
+        {id:"q2_c", label:"🧪 Lab", desc:"Doing experiments"},
+        {id:"q2_d", label:"🏠 Home", desc:"Going back home"},
+      ],
+      [
+        {id:"q3_a", label:"🥗 Lunch", desc:"Eating lunch"},
+        {id:"q3_b", label:"🚶‍♂ Walk", desc:"Short walk"},
+        {id:"q3_c", label:"☕ Tea", desc:"Evening tea"},
+        {id:"q3_d", label:"📺 TV", desc:"Watching TV"},
+      ],
+      [
+        {id:"q4_a", label:"🛒 Market", desc:"Buying groceries"},
+        {id:"q4_b", label:"🧺 Bag", desc:"Carrying bags"},
+        {id:"q4_c", label:"🥘 Cooking", desc:"Cooking food"},
+        {id:"q4_d", label:"🍽 Dinner", desc:"Family dinner"},
+      ],
+      [
+        {id:"q5_a", label:"🏥 Clinic", desc:"Doctor visit"},
+        {id:"q5_b", label:"💊 Medicine", desc:"Taking medicine"},
+        {id:"q5_c", label:"🧘 Yoga", desc:"Doing yoga"},
+        {id:"q5_d", label:"😴 Sleep", desc:"Going to bed"},
+      ],
+      [
+        {id:"q6_a", label:"📞 Call", desc:"Talking on phone"},
+        {id:"q6_b", label:"🚗 Travel", desc:"Driving car"},
+        {id:"q6_c", label:"🏪 Shop", desc:"Stopping at shop"},
+        {id:"q6_d", label:"🏠 Return", desc:"Reaching back home"},
+      ],
+      [
+        {id:"q7_a", label:"📅 Plan", desc:"Planning the day"},
+        {id:"q7_b", label:"🧹 Clean", desc:"Cleaning house"},
+        {id:"q7_c", label:"🧺 Laundry", desc:"Washing clothes"},
+        {id:"q7_d", label:"🌤 Dry", desc:"Drying clothes"},
+      ],
+      [
+        {id:"q8_a", label:"🎧 Music", desc:"Listening to songs"},
+        {id:"q8_b", label:"🚴‍♂ Cycling", desc:"Evening cycling"},
+        {id:"q8_c", label:"🌳 Park", desc:"Sitting in park"},
+        {id:"q8_d", label:"🍦 Ice cream", desc:"Eating ice cream"},
+      ],
+      [
+        {id:"q9_a", label:"📨 Mail", desc:"Checking mail"},
+        {id:"q9_b", label:"💻 Laptop", desc:"Replying emails"},
+        {id:"q9_c", label:"📈 Charts", desc:"Looking at reports"},
+        {id:"q9_d", label:"✅ Finish", desc:"Ending work"},
+      ],
+      [
+        {id:"q10_a", label:"🍳 Cook", desc:"Making breakfast"},
+        {id:"q10_b", label:"👦 Kids", desc:"Helping kids"},
+        {id:"q10_c", label:"🚶‍♀ School", desc:"Walking to school"},
+        {id:"q10_d", label:"👋 Bye", desc:"Saying goodbye"},
+      ],
+    ];
+
+    let currentPhotos = [];
+    let originalOrder = [];
+    let userOrder = [];
+    let imgStart = null;
+    let imageScoreInternal = null;
+    let imageActive = false;
+
+    function renderImages(arr, showNumbers){
+      photoContainer.innerHTML="";
+      arr.forEach((p,i)=>{
+        const card=document.createElement("div");
+        card.className="photo-card";
+        card.dataset.id=p.id;
+
+        if(showNumbers){
+          const badge=document.createElement("div");
+          badge.className="photo-order-badge";
+          badge.textContent=i+1;
+          card.appendChild(badge);
+        }
+
+        const emoji=document.createElement("div");
+        emoji.className="photo-emoji";
+        emoji.textContent=p.label.split(" ")[0];
+        card.appendChild(emoji);
+
+        const label=document.createElement("div");
+        label.className="photo-label";
+        label.textContent=p.label;
+        card.appendChild(label);
+
+        const sub=document.createElement("div");
+        sub.style.fontSize="0.8rem";
+        sub.style.opacity="0.9";
+        sub.textContent=p.desc;
+        card.appendChild(sub);
+
+        card.onclick=()=>imageClick(p.id,card);
+        photoContainer.appendChild(card);
+      });
+    }
+
+    function imageClick(id,el){
+      if(!imageActive) return;
+      if(userOrder.includes(id)) return;
+
+      el.classList.add("selected");
+      userOrder.push(id);
+
+      if(userOrder.length===originalOrder.length){
+        finishImageGame();
+      }
+    }
+
+    function startImageGame(){
+      if(numberScore === null){
+        alert("Please complete the Number Sequence Game first.");
+        return;
+      }
+
+      imgResultCard.style.display="none";
+      userOrder=[];
+      imageActive = false;
+      btnImgStart.disabled=true;
+
+      const randomIndex = Math.floor(Math.random() * imageQuestionBank.length);
+      currentPhotos = imageQuestionBank[randomIndex];
+
+      originalOrder = currentPhotos.map(p=>p.id);
+      renderImages(currentPhotos,true);
+      document.getElementById("img-instruction").textContent="Memorise the order (1 to 4)...";
+
+      setTimeout(()=>{
+        const shuffled=[...currentPhotos].sort(()=>Math.random()-0.5);
+        renderImages(shuffled,false);
+        imageActive=true;
+        imgStart=Date.now();
+        document.getElementById("img-instruction").textContent="Now click photos in the original order.";
+      },5000);
+    }
+
+    function finishImageGame(){
+      imageActive=false;
+      const rt=Date.now()-imgStart;
+
+      let correct=0;
+      for(let i=0;i<originalOrder.length;i++){
+        if(originalOrder[i]===userOrder[i]) correct++;
+      }
+
+      const accuracy=correct/originalOrder.length;
+      const rtNorm=Math.min(rt/15000,1);
+      imageScoreInternal = 0.9*accuracy + 0.1*(1-rtNorm);
+      imageScore = imageScoreInternal;
+
+      let cat="";
+      if (imageScoreInternal>=0.8) cat="No Problem";
+      else if(imageScoreInternal>=0.4) cat="Mild Cognitive Issue";
+      else cat="Severe Cognitive Issue";
+
+      document.getElementById("img-score").textContent = imageScoreInternal.toFixed(2);
+      document.getElementById("img-category").textContent = cat;
+      imgResultCard.style.display="block";
+
+      btnImgStart.disabled=false;
+
+      // show Stroop
+      const stroopCard = document.getElementById("stroop-card");
+      stroopCard.style.display = "block";
+      stroopCard.scrollIntoView({ behavior: "smooth" });
+
+      updateOverallSummary();
+    }
+
+    /* ========== STROOP TEST ========== */
+
+    const stroopColors = [
+      {name:'RED', css:'red'},
+      {name:'GREEN', css:'green'},
+      {name:'BLUE', css:'blue'},
+      {name:'YELLOW', css:'gold'}
+    ];
+    let stroopTrials = 0;
+    const stroopMaxTrials = 10;
+    let stroopHits = 0;
+    let stroopTotalRT = 0;
+    let stroopCurrentColor = null;
+    let stroopStartTime = null;
+
+    const stroopStimulusEl = document.getElementById('stroop-stimulus');
+    const stroopStatusEl = document.getElementById('stroop-status');
+    const stroopScoreEl = document.getElementById('stroop-score');
+    const stroopStartBtn = document.getElementById('stroop-start');
+
+    function startStroop(){
+      stroopTrials = 0;
+      stroopHits = 0;
+      stroopTotalRT = 0;
+      stroopScoreEl.textContent = "-";
+      stroopStartBtn.disabled = true;
+      stroopStatusEl.textContent = "Running 10 trials...";
+      nextStroopTrial();
+    }
+
+    function nextStroopTrial(){
+      if (stroopTrials >= stroopMaxTrials){
+        const acc = stroopHits / stroopMaxTrials;
+        const avgRT = stroopHits ? stroopTotalRT / stroopHits : 2000;
+        const rtNorm = Math.min(avgRT/2000,1);
+        const score = 0.7*acc + 0.3*(1-rtNorm);
+        stroopScoreVal = score;
+        stroopScoreEl.textContent = score.toFixed(2);
+        stroopStatusEl.textContent = `Done. Accuracy ${(acc*100).toFixed(0)}%, avg RT ${avgRT.toFixed(0)} ms`;
+        stroopStimulusEl.textContent = "---";
+        stroopStimulusEl.style.color = "#e5e7eb";
+        stroopStartBtn.disabled = false;
+
+        updateOverallSummary();
+
+        // show Trail
+        const trailCard = document.getElementById("trail-card");
+        trailCard.style.display = "block";
+        trailCard.scrollIntoView({ behavior: "smooth" });
+
+        return;
+      }
+
+      const word = stroopColors[Math.floor(Math.random()*stroopColors.length)];
+      const color = stroopColors[Math.floor(Math.random()*stroopColors.length)];
+      stroopCurrentColor = color.css;
+      stroopStimulusEl.textContent = word.name;
+      stroopStimulusEl.style.color = color.css;
+      stroopStartTime = Date.now();
+      stroopTrials++;
+    }
+
+    function stroopAnswer(color){
+      if (!stroopCurrentColor || stroopTrials === 0) return;
+      const rt = Date.now() - stroopStartTime;
+      if (color === stroopCurrentColor){
+        stroopHits++;
+        stroopTotalRT += rt;
+      }
+      nextStroopTrial();
+    }
+
+    /* ========== TRAIL MAKING ========== */
+
+    const trailButtonsContainer = document.getElementById('trail-buttons');
+    const trailStatusEl = document.getElementById('trail-status');
+    const trailScoreEl = document.getElementById('trail-score');
+
+    const trailSequence = ["1","A","2","B","3","C","4","D","5","E"];
+    let trailExpectedIndex = 0;
+    let trailErrors = 0;
+    let trailStartTime = null;
+    let trailRunning = false;
+
+    function startTrail(){
+      trailButtonsContainer.innerHTML = "";
+      const items = [...trailSequence];
+      items.sort(()=>Math.random()-0.5);
+      items.forEach(val=>{
+        const btn = document.createElement('button');
+        btn.textContent = val;
+        btn.style.background='#4b5563';
+        btn.style.borderRadius='10px';
+        btn.onclick = ()=>trailClick(val, btn);
+        trailButtonsContainer.appendChild(btn);
+      });
+      trailExpectedIndex = 0;
+      trailErrors = 0;
+      trailStartTime = null;
+      trailRunning = true;
+      trailScoreEl.textContent = "-";
+      trailStatusEl.textContent = "Click 1, A, 2, B, 3, C, 4, D, 5, E in order.";
+    }
+
+    function trailClick(val, btn){
+      if (!trailRunning) return;
+      if (trailStartTime === null) trailStartTime = Date.now();
+
+      const expected = trailSequence[trailExpectedIndex];
+      if (val === expected){
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        trailExpectedIndex++;
+        if (trailExpectedIndex >= trailSequence.length){
+          const totalTime = Date.now() - trailStartTime;
+          const timeNorm = Math.min(totalTime/30000,1);
+          const errorPenalty = Math.min(trailErrors/10,1);
+          const score = 1 - (0.6*timeNorm + 0.4*errorPenalty);
+          trailScoreVal = score;
+          trailScoreEl.textContent = score.toFixed(2);
+          trailStatusEl.textContent = `Completed in ${(totalTime/2000).toFixed(1)}s with ${trailErrors} errors.`;
+          trailRunning = false;
+
+          updateOverallSummary();
+
+          // show Odd-One-Out
+          const oddCard = document.getElementById("odd-card");
+          oddCard.style.display = "block";
+          oddCard.scrollIntoView({ behavior: "smooth" });
+        }
+      }else{
+        trailErrors++;
+        trailStatusEl.textContent = `Wrong item. Expected "${expected}". Errors: ${trailErrors}`;
+      }
+    }
+
+    /* ========== ODD-ONE-OUT ========== */
+
+    const baseOddQuestions = [
+      {
+        question: "Which one does NOT belong?",
+        options: ["Bus", "Banana", "Orange", "Apple"],
+        oddIndex: 0,
+        reason: "Bus is a vehicle; the others are fruits."
+      },
+      {
+        question: "Which is different?",
+        options: ["Dog", "Cat", "Car", "Cow"],
+        oddIndex: 2,
+        reason: "Car is not an animal."
+      },
+      {
+        question: "Find the odd one out:",
+        options: ["Red", "Circle", "Green", "Blue"],
+        oddIndex: 1,
+        reason: "Circle is a shape; the others are colors."
+      },
+      {
+        question: "Which item does not fit?",
+        options: ["Table", "Chair", "Spoon", "Desk"],
+        oddIndex: 2,
+        reason: "Spoon is cutlery; the others are furniture."
+      },
+      {
+        question: "Choose the odd one out:",
+        options: ["Monday", "Tuesday", "Saturday", "January"],
+        oddIndex: 3,
+        reason: "January is a month; the others are days."
+      },
+      {
+        question: "Which is different?",
+        options: ["Train", "Apple", "Bicycle", "Bus"],
+        oddIndex: 1,
+        reason: "Apple is food; the others are vehicles."
+      },
+      {
+        question: "Spot the odd one:",
+        options: ["Square", "Triangle", "Circle", "Blue"],
+        oddIndex: 3,
+        reason: "Blue is a color; the others are shapes."
+      },
+      {
+        question: "Which one does not belong?",
+        options: ["Heart", "Lung", "Table", "Brain"],
+        oddIndex: 2,
+        reason: "Table is not a human organ."
+      },
+      {
+        question: "Find the odd one out:",
+        options: ["Laptop", "Pencil", "Eraser", "Pen"],
+        oddIndex: 0,
+        reason: "Laptop is an electronic device; others are stationery."
+      },
+      {
+        question: "Which is different?",
+        options: ["Paris", "London", "Elephant", "Tokyo"],
+        oddIndex: 2,
+        reason: "Elephant is an animal; the others are cities."
+      },
+      {
+        question: "Choose the odd one out:",
+        options: ["Gold", "Silver", "Iron", "Plastic"],
+        oddIndex: 3,
+        reason: "Plastic is not a metal."
+      },
+      {
+        question: "Which does not belong?",
+        options: ["Rose", "Lily", "Tulip", "Potato"],
+        oddIndex: 3,
+        reason: "Potato is a vegetable; others are flowers."
+      },
+      {
+        question: "Find the different one:",
+        options: ["Rice", "Pants", "Shoes", "Shirts"],
+        oddIndex: 0,
+        reason: "Rice is food; others are clothing."
+      },
+      {
+        question: "Odd one out:",
+        options: ["Football", "Tiger", "Tennis", "Cricket"],
+        oddIndex: 1,
+        reason: "Tiger is an animal; the rest are sports."
+      },
+      {
+        question: "Which one is different?",
+        options: ["Mars", "Venus", "Earth", "Sun"],
+        oddIndex: 3,
+        reason: "Sun is a star; the others are planets."
+      },
+      {
+        question: "Spot the odd:",
+        options: ["Keyboard", "Bottle", "Monitor", "Mouse"],
+        oddIndex: 1,
+        reason: "Bottle is not a computer peripheral."
+      },
+      {
+        question: "Which item does not belong?",
+        options: ["Oxygen", "Engineer", "Teacher", "Doctor"],
+        oddIndex: 0,
+        reason: "Oxygen is not a profession."
+      },
+      {
+        question: "Odd one out:",
+        options: ["Shampoo", "Soap", "Television", "Toothpaste"],
+        oddIndex: 2,
+        reason: "Television is not a toiletry item."
+      },
+      {
+        question: "Which is different?",
+        options: ["Milk", "Sand", "Water", "Juice"],
+        oddIndex: 1,
+        reason: "Sand is not a drink."
+      },
+      {
+        question: "Find the odd item:",
+        options: ["Carrot", "Tomato", "Cucumber", "Knife"],
+        oddIndex: 3,
+        reason: "Knife is not a vegetable."
+      },
+      {
+        question: "Spot the odd one:",
+        options: ["Chair", "Eye", "Nose", "Ear"],
+        oddIndex: 0,
+        reason: "Chair is not a facial organ."
+      },
+      {
+        question: "Which does not fit?",
+        options: ["Rain", "Computer", "Hail", "Snow"],
+        oddIndex: 1,
+        reason: "Computer is not a weather condition."
+      },
+      {
+        question: "Choose the odd:",
+        options: ["Banana", "Grapes", "Shirt", "Mango"],
+        oddIndex: 2,
+        reason: "Shirt is clothing; others are fruits."
+      },
+      {
+        question: "Odd one out:",
+        options: ["House", "Walk", "Jump", "Run"],
+        oddIndex: 0,
+        reason: "House is not a physical action."
+      }
+    ];
+
+    let oddQuestions = [];
+    const oddQuestionEl  = document.getElementById('odd-question');
+    const oddOptionsEl   = document.getElementById('odd-options');
+    const oddStatusEl    = document.getElementById('odd-status');
+    const oddScoreEl     = document.getElementById('odd-score');
+    const oddStartBtn    = document.getElementById('odd-start');
+
+    let oddCurrentIndex  = 0;
+    let oddCorrectCount  = 0;
+    let oddRunning       = false;
+
+    function startOddOneOut(){
+      const shuffled = [...baseOddQuestions].sort(()=>Math.random()-0.5);
+      oddQuestions = shuffled.slice(0, 8);
+
+      oddCurrentIndex = 0;
+      oddCorrectCount = 0;
+      oddRunning = true;
+      oddScoreEl.textContent = "-";
+      oddStatusEl.textContent = "Game started. Read the question and click the odd one out.";
+      oddStartBtn.disabled = true;
+      showOddQuestion();
+    }
+
+    function showOddQuestion(){
+      if (!oddRunning) return;
+
+      if (oddCurrentIndex >= oddQuestions.length){
+        endOddOneOut();
+        return;
+      }
+
+      const q = oddQuestions[oddCurrentIndex];
+      oddQuestionEl.textContent = q.question;
+      oddOptionsEl.innerHTML = "";
+
+      q.options.forEach((opt, idx)=>{
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.style.borderRadius = "10px";
+        btn.onclick = ()=>oddSelect(idx);
+        oddOptionsEl.appendChild(btn);
+      });
+
+      oddStatusEl.textContent = `Question ${oddCurrentIndex+1} of ${oddQuestions.length}`;
+    }
+
+    function oddSelect(chosenIndex){
+      if (!oddRunning) return;
+
+      const q = oddQuestions[oddCurrentIndex];
+
+      if (chosenIndex === q.oddIndex){
+        oddCorrectCount++;
+        oddStatusEl.textContent = "Correct! " + q.reason;
+      } else {
+        oddStatusEl.textContent = "Incorrect. " + q.reason;
+      }
+
+      oddCurrentIndex++;
+
+      setTimeout(()=>{
+        showOddQuestion();
+      }, 900);
+    }
+
+    function endOddOneOut(){
+      oddRunning = false;
+      oddQuestionEl.textContent = "Game finished.";
+      oddOptionsEl.innerHTML = "";
+      const score = oddCorrectCount / oddQuestions.length;
+      oddScoreVal = score;
+      oddScoreEl.textContent = score.toFixed(2);
+      oddStatusEl.textContent = `You got ${oddCorrectCount} out of ${oddQuestions.length} correct.`;
+      oddStartBtn.disabled = false;
+
+      updateOverallSummary();
+    }
+
+    /* ========== INTERPRETATION HELPERS ========== */
+
+    function labelLevel(score){
+      if (score >= 0.7) return "Good";
+      if (score >= 0.4) return "Borderline";
+      return "Low";
+    }
+
+    function explainNumber(score){
+      const level = labelLevel(score);
+      if (level === "Good"){
+        return "Level: Good. Short-term number memory and attention look strong. No strong screening signs for: Mild Cognitive Impairment (MCI), early Alzheimer’s disease, or attention decline.";
+      } else if (level === "Borderline"){
+        return "Level: Borderline. Some difficulty remembering number sequences. This pattern can be seen in early Mild Cognitive Impairment (MCI) or attention decline. Consider monitoring and re-testing over time.";
+      } else {
+        return "Level: Low. Marked difficulty recalling short number sequences. This screening pattern may indicate increased risk for MCI, early Alzheimer’s disease, and significant attention decline. A professional cognitive assessment is recommended.";
+      }
+    }
+
+    function explainImage(score){
+      const level = labelLevel(score);
+      if (level === "Good"){
+        return "Level: Good. Visual memory and sequencing are preserved. Current result does not show strong screening signs of Alzheimer’s disease, dementia, MCI, or visuospatial decline.";
+      } else if (level === "Borderline"){
+        return "Level: Borderline. Some slips in remembering the correct visual order. This can appear in early dementia, Mild Cognitive Impairment (MCI), or early visuospatial decline. Re-testing and monitoring are advisable.";
+      } else {
+        return "Level: Low. Significant problems recalling visual order. This screening pattern may indicate higher risk of Alzheimer’s disease, other dementias, MCI, and visuospatial decline. A clinical evaluation is strongly recommended.";
+      }
+    }
+
+    function explainStroop(score){
+      const level = labelLevel(score);
+      if (level === "Good"){
+        return "Level: Good. Executive control and selective attention look healthy. No strong screening signs of ADHD, executive decline in Alzheimer’s, frontal lobe damage, or major cognitive slowing.";
+      } else if (level === "Borderline"){
+        return "Level: Borderline. Mild difficulty inhibiting automatic reading responses. This can be seen with attention problems (ADHD), early frontal-executive decline, or mild cognitive slowing.";
+      } else {
+        return "Level: Low. Clear difficulty with attention and inhibition. This screening pattern may indicate increased risk of ADHD-like attention problems, executive decline in Alzheimer’s, frontal lobe damage, or significant cognitive slowing.";
+      }
+    }
+
+    function explainTrail(score){
+      const level = labelLevel(score);
+      if (level === "Good"){
+        return "Level: Good. Task switching, visual scanning, and processing speed look intact. No strong screening signs of dementia, MCI, Parkinson’s cognitive decline, or stroke-related cognitive impairment.";
+      } else if (level === "Borderline"){
+        return "Level: Borderline. Some slowing or errors in the sequence. This can occur in early dementia, MCI, Parkinson’s-related cognitive changes, or mild stroke-related slowing.";
+      } else {
+        return "Level: Low. Marked slowing and/or many errors. This screening pattern may indicate higher risk of dementia, MCI, Parkinson’s cognitive decline, and stroke-related cognitive impairment. A detailed neurological assessment is advisable.";
+      }
+    }
+
+    function explainOdd(score){
+      const level = labelLevel(score);
+      if (level === "Good"){
+        return "Level: Good. Logical reasoning and concept formation look intact. No strong screening signs of major executive dysfunction or frontotemporal-type dementia in this domain.";
+      } else if (level === "Borderline"){
+        return "Level: Borderline. Some difficulty identifying which item does not belong. This can reflect early executive dysfunction or reduced abstract reasoning. Monitoring and repeat screening may be useful.";
+      } else {
+        return "Level: Low. Frequent errors in basic category reasoning. This screening pattern may indicate increased risk of executive dysfunction or frontotemporal-type dementia. Clinical follow-up is recommended.";
+      }
+    }
+
+    /* ========== FINAL SUMMARY + BACKEND CALL ========== */
+
+    function updateOverallSummary(){
+      if (
+        numberScore === null ||
+        imageScore  === null ||
+        stroopScoreVal === null ||
+        trailScoreVal  === null ||
+        oddScoreVal    === null
+      ){
+        return;
+      }
+
+      const overallCard = document.getElementById('overall-summary');
+
+      const overall = (numberScore + imageScore + stroopScoreVal + trailScoreVal + oddScoreVal) / 5;
+
+      let cat = "";
+      let reco = "";
+
+      if (overall >= 0.7){
+        cat = "Overall Normal Cognitive Performance";
+        reco = "Across memory, attention, executive function, and reasoning, performance looks generally healthy. Maintain brain-active lifestyle and regular checkups.";
+      } else if (overall >= 0.4){
+        cat = "Mild Cognitive Concerns";
+        reco = "Some games show reduced performance. This could reflect early or domain-specific cognitive changes. Consider regular monitoring and lifestyle interventions.";
+      } else {
+        cat = "High Cognitive Risk (Screening Only)";
+        reco = "Multiple games show low scores. This pattern may suggest significant cognitive concern. A detailed clinical assessment is recommended.";
+      }
+
+      document.getElementById('ov-num').textContent    = numberScore.toFixed(2);
+      document.getElementById('ov-img').textContent    = imageScore.toFixed(2);
+      document.getElementById('ov-stroop').textContent = stroopScoreVal.toFixed(2);
+      document.getElementById('ov-trail').textContent  = trailScoreVal.toFixed(2);
+      document.getElementById('ov-odd').textContent    = oddScoreVal.toFixed(2);
+      document.getElementById('ov-overall').textContent= overall.toFixed(2);
+      document.getElementById('ov-category').textContent = cat;
+      document.getElementById('ov-reco').textContent   = reco;
+
+      document.getElementById('ov-num-detail').textContent    = explainNumber(numberScore);
+      document.getElementById('ov-img-detail').textContent    = explainImage(imageScore);
+      document.getElementById('ov-stroop-detail').textContent = explainStroop(stroopScoreVal);
+      document.getElementById('ov-trail-detail').textContent  = explainTrail(trailScoreVal);
+      document.getElementById('ov-odd-detail').textContent    = explainOdd(oddScoreVal);
+
+      overallCard.style.display = "block";
+      overallCard.scrollIntoView({ behavior: "smooth" });
+
+      // send scores to backend
+      sendResultsToBackend();
+    }
+
+    function sendResultsToBackend(){
+  console.log("⚙️ sendResultsToBackend called");
+  if (
+    numberScore === null ||
+    imageScore  === null ||
+    stroopScoreVal === null ||
+    trailScoreVal  === null ||
+    oddScoreVal    === null
+  ){
+    console.log("Not sending – some scores are null.", {
+      numberScore,
+      imageScore,
+      stroopScoreVal,
+      trailScoreVal,
+      oddScoreVal
+    });
+    return;
+  }
+
+      let name = "Anonymous";
+      const nameInput = document.getElementById("patient-name");
+      if (nameInput && nameInput.value.trim() !== "") {
+        name = nameInput.value.trim();
+      }
+
+      fetch("http://127.0.0.1:5000/api/save_full_result", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          patientName: name,
+          numberScore: numberScore,
+          imageScore: imageScore,
+          stroopScore: stroopScoreVal,
+          trailScore: trailScoreVal,
+          oddScore: oddScoreVal
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        console.log("Saved to backend:", data);
+        const extra = document.createElement("p");
+        extra.className = "small-text";
+        extra.textContent =
+          "Backend saved result ID: " + data.id +
+          " | Overall (" + data.overallScore + ") - " + data.overallCategory;
+        document.querySelector("#overall-summary .summary").appendChild(extra);
+
+        // NEW: PDF download link if available
+        if (data.reportUrl) {
+          const link = document.createElement("a");
+          link.href = data.reportUrl;
+          link.textContent = "⬇ Download Detailed Cognitive Report (PDF)";
+          link.style.display = "inline-block";
+          link.style.marginTop = "8px";
+          link.style.fontWeight = "700";
+          link.style.textDecoration = "none";
+          link.style.color = "#22d3ee";
+          link.target = "_blank";
+
+          document.querySelector("#overall-summary .summary").appendChild(link);
+          // ===== EXPLAINABLE AI GRAPH =====
+          if (data.featureImportance) {
+
+            const importance = data.featureImportance;
+
+            const labels = Object.keys(importance);
+            const values = Object.values(importance);
+
+            const canvas = document.createElement("canvas");
+            canvas.id = "importanceChart";
+            canvas.style.marginTop = "20px";
+
+            document.querySelector("#overall-summary .summary").appendChild(canvas);
+
+            new Chart(canvas, {
+              type: "bar",
+              data: {
+                labels: labels,
+                datasets: [{
+                  label: "AI Feature Importance",
+                  data: values
+                }]
+              },
+              options: {
+                responsive: true
+              }
+            });
+
+          }
+        }
+      })
+      .catch(err => {
+        console.error("Error sending results:", err);
+      });
+    }
+  </script>
+</body>
+</html>

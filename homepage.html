@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Cognitive AI Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#f3f6fb;
+}
+
+/* NAVBAR */
+
+.navbar{
+height:70px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 30px;
+color:white;
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* NEW SUBTITLE BAR */
+
+.subtitle{
+padding:12px 30px;
+background:#eef2ff;
+color:#1e3c72;
+font-size:15px;
+}
+
+/* MAIN LAYOUT */
+
+.main{
+display:flex;
+height:calc(100vh - 110px);
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:230px;
+background:#111827;
+color:white;
+padding-top:30px;
+height:100vh;
+overflow-y:auto;
+}
+
+.sidebar h3{
+text-align:center;
+margin-bottom:20px;
+}
+
+.sidebar a{
+display:block;
+padding:14px 25px;
+text-decoration:none;
+color:#cbd5e1;
+transition:0.3s;
+cursor:pointer;
+}
+
+.sidebar a:hover{
+background:#2563eb;
+color:white;
+}
+
+/* CONTENT */
+
+.content{
+flex:1;
+padding:40px;
+overflow:auto;
+}
+
+/* CARDS */
+
+.card{
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 8px 25px rgba(0,0,0,0.08);
+margin-bottom:25px;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+/* BUTTONS */
+
+.main-btn{
+padding:14px 25px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.main-btn:hover{
+background:#1e40af;
+}
+
+/* MODULE GRID */
+
+.module-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:25px;
+}
+
+.module-card{
+background:white;
+padding:25px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+
+.module-card button{
+margin-top:15px;
+}
+
+/* SCORE CARD */
+
+.score{
+font-size:60px;
+font-weight:bold;
+color:#2563eb;
+}
+
+/* CHART */
+
+canvas{
+margin-top:20px;
+max-width:400px;
+max-height:300px;
+margin:auto;
+display:block;
+}
+
+table{
+margin-top:20px;
+background:white;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+th{
+background:#2563eb;
+color:white;
+}
+
+tr:hover{
+background:#f3f4f6;
+}
+
+/* DASHBOARD GRID */
+
+.dashboard-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:25px;
+}
+
+.big{
+grid-column:span 3;
+text-align:center;
+}
+
+.moduleScore{
+font-size:36px;
+font-weight:bold;
+color:#16a34a;
+margin-top:10px;
+}
+
+.chartCard{
+grid-column:span 3;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- UPDATED NAVBAR TITLE -->
+
+<div class="navbar">
+<h2>🧠 AI Cognitive Health Monitoring System</h2>
+<div>Welcome <b id="navname"></b></div>
+</div>
+
+<!-- NEW SYSTEM DESCRIPTION -->
+
+<div class="subtitle">
+AI-powered detection of cognitive decline using Memory Tests,
+Voice Analysis and Eye Tracking.
+</div>
+
+<div class="main">
+
+<div class="sidebar">
+
+<h3>Navigation</h3>
+
+<!-- UPDATED SIDEBAR WITH ICONS -->
+
+<a onclick="showDashboard()">🏠 Dashboard</a>
+<a onclick="showProfile()">👤 Patient Profile</a>
+<a onclick="showAnalytics()">📊 Health Analytics</a>
+<a onclick="showHistory()">📜 Assessment History</a>
+<a href="/health">📝 Health Survey</a>
+
+<hr>
+
+<a href="/memory_game.html">🧠 Memory Test</a>
+<a href="/voicestyle.html">🎤 Voice Analysis</a>
+<a href="/index.html">👁 Eye Tracking</a>
+
+<hr style = "margin: 20px 0;">
+<a onclick="logout()">🚪 Logout</a>
+
+</div>
+
+<div class="content" id="content">
+
+<div class="card">
+
+<h2>AI Cognitive Assessment Modules</h2>
+
+<div class="module-grid">
+
+<div class="module-card">
+<h3>🧠 Memory Test</h3>
+<p>Evaluate memory recall and pattern recognition</p>
+<button class="main-btn" onclick="openMemory()">Start Test</button>
+</div>
+
+<div class="module-card">
+<h3>🎤 Voice Analysis</h3>
+<p>Detect speech hesitation and cognitive indicators</p>
+<button class="main-btn" onclick="openAudio()">Start Test</button>
+</div>
+
+<div class="module-card">
+<h3>👁 Eye Tracking</h3>
+<p>Analyze eye movement and response speed</p>
+<button class="main-btn" onclick="openIris()">Start Test</button>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+<script>
+
+/* LOGIN CHECK */
+
+let username = localStorage.getItem("name");
+
+if(username){
+document.getElementById("navname").innerText=username;
+}else{
+window.location.href="/";
+}
+
+/* MODULE NAVIGATION */
+
+function openMemory(){
+window.location.href="/memory_game.html";
+}
+
+function openAudio(){
+window.location.href="/voicestyle.html";
+}
+
+function openIris(){
+window.location.href="/index.html";
+}
+
+/* DASHBOARD */
+
+function showDashboard(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="dashboard-grid">
+
+<div class="card big">
+
+<h2>Overall Cognitive Score</h2>
+
+<div class="score" id="score">--</div>
+
+<p id="risk"></p>
+
+</div>
+
+<div class="card">
+<h3>Memory Score</h3>
+<div class="moduleScore" id="memoryScore">--</div>
+</div>
+
+<div class="card">
+<h3>Voice Score</h3>
+<div class="moduleScore" id="voiceScore">--</div>
+</div>
+
+<div class="card">
+<h3>Eye Tracking</h3>
+<div class="moduleScore" id="eyeScore">--</div>
+</div>
+
+<div class="card chartCard">
+
+<h3>Health Analytics</h3>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<div class="card">
+
+<h3>AI Cognitive Insight</h3>
+
+<p id="aiInsight">
+Analyzing cognitive behaviour using memory,
+speech and eye tracking patterns.
+</p>
+
+</div>
+
+</div>
+
+`;
+
+loadDashboard();
+
+}
+
+/* DASHBOARD DATA */
+
+function loadDashboard(){
+
+fetch("/dashboard_data")
+
+.then(res => res.json())
+
+.then(data => {
+
+    /* OVERALL SCORE */
+
+    document.getElementById("score").innerText = data.final;
+
+    /* MODULE SCORES (NO MULTIPLY) */
+
+    document.getElementById("memoryScore").innerText =
+        (data.memory || 0).toFixed(0);
+
+    document.getElementById("voiceScore").innerText =
+        (data.voice || 0).toFixed(0);
+
+    document.getElementById("eyeScore").innerText =
+        (data.eye || 0).toFixed(0);
+
+
+    /* AI RISK LEVEL */
+
+    let risk = "🟢 Normal";
+
+    if(data.final < 60)
+        risk = "🔴 High Risk";
+    else if(data.final < 80)
+        risk = "🟡 Mild Risk";
+
+    document.getElementById("risk").innerText =
+        "AI Risk Level: " + risk;
+
+
+    /* AI INSIGHT (UPDATED SCALE) */
+
+    let insight = "Cognitive behaviour appears stable.";
+
+    if((data.voice || 0) < 70)
+        insight = "Speech hesitation detected indicating possible cognitive strain.";
+
+    if((data.eye || 0) < 60)
+        insight = "Eye tracking suggests reduced attention or fatigue.";
+
+    /* ADD DISEASE INFO (IMPORTANT) */
+
+    insight += "\n\nCondition: " + data.primary_disease +
+               " (" + data.confidence + "% confidence)";
+
+    document.getElementById("aiInsight").innerText = insight;
+
+
+    /* CHART (NO MULTIPLY) */
+
+    const ctx = document.getElementById("chart");
+
+    new Chart(ctx,{
+        type:"bar",
+        data:{
+            labels:["Memory","Voice","Eye"],
+            datasets:[{
+                label:"Cognitive Score",
+                data:[
+                    data.memory || 0,
+                    data.voice || 0,
+                    data.eye || 0
+                ]
+            }]
+        },
+        options:{
+            responsive:true,
+            scales:{
+                y:{
+                    beginAtZero:true,
+                    max:100
+                }
+            }
+        }
+    });
+
+});
+
+}
+/* PROFILE */
+
+function showProfile(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+
+<h2>User Profile</h2>
+
+<p><b>Name:</b> ${localStorage.getItem("name")}</p>
+<p><b>Email:</b> ${localStorage.getItem("email")}</p>
+<p><b>Age:</b> ${localStorage.getItem("age")}</p>
+
+</div>
+
+`;
+
+}
+
+/* ANALYTICS */
+
+function showAnalytics(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+<h2>Health Analytics</h2>
+
+<div style="width:400px;margin:auto">
+<canvas id="analyticsChart"></canvas>
+</div>
+
+</div>
+
+`;
+
+fetch("/dashboard_data")
+.then(res=>res.json())
+.then(data=>{
+
+const ctx=document.getElementById("analyticsChart");
+
+new Chart(ctx,{
+type:"doughnut",
+data:{
+labels:["Memory","Voice","Eye"],
+datasets:[{
+data:[
+(data.memory||0)*100,
+(data.voice||0)*100,
+(data.eye||0)*100
+],
+backgroundColor:[
+"#3498db",
+"#2ecc71",
+"#9b59b6"
+]
+}]
+}
+});
+
+});
+
+}
+
+/* HISTORY */
+
+function showHistory(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+
+<h2>Assessment History</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Memory Score</th>
+<th>Voice Score</th>
+<th>Eye Score</th>
+</tr>
+</thead>
+
+<tbody id="historyBody"></tbody>
+
+</table>
+
+</div>
+
+`;
+
+loadHistory();
+
+}
+
+function loadHistory(){
+
+fetch("/history")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+let rows="";
+
+data.forEach(item=>{
+
+rows+=`
+<tr>
+<td>${item.date}</td>
+<td>${item.memory}</td>
+<td>${item.voice}</td>
+<td>${item.eye ?? "-"}</td>
+</tr>
+`;
+
+});
+
+document.getElementById("historyBody").innerHTML=rows;
+
+});
+
+}
+
+/* LOGOUT */
+
+function logout(){
+
+localStorage.clear();
+
+window.location.href="/";
+
+}
+
+</script></body>
+</html>

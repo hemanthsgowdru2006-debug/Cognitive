@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NEO-EYE Face Analyzer — Version C</title>
+
+  <link rel="stylesheet" href="/static/style.css">
+
+  <script defer src="/static/face-api.min.js"></script>
+  <!-- jsPDF for PDF export -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">⟡ NEO-EYE Face Analyzer</div>
+    <div class="controls">
+      <input id="nameInput" placeholder="Participant name (optional)" />
+      <button id="calibrateBtn">Calibrate</button>
+      <button id="startVideo" disabled>Start Video</button>
+      <button id="stopVideo">Stop Video</button>
+      <button id="startDot">Start Dot Test</button>
+      <button id="stopDot">Stop Dot Test</button>
+      <button id="downloadPdf">Download PDF</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="viewer">
+      <div class="videoWrap">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay"></canvas>
+        <div id="movingDot" title="Smooth pursuit target"></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>Analysis Metrics</h2>
+      <div class="kv"><span class="k">Name</span><span id="userName" class="v">User</span></div>
+      <div class="kv"><span class="k">Age</span><span id="userAge" class="v">-</span></div>
+      <div class="kv"><span class="k">Gender</span><span id="userGender" class="v">-</span></div>
+      <div class="kv"><span class="k">Emotion</span><span id="userEmotion" class="v">-</span></div>
+      <div class="kv"><span class="k">Eye Movement</span><span id="eyeMove" class="v">-</span></div>
+      <div class="kv"><span class="k">Fixation</span><span id="fixation" class="v">-</span></div>
+      <div class="kv"><span class="k">Pupil (est.)</span><span id="pupil" class="v">-</span></div>
+      <div class="kv"><span class="k">Blink rate</span><span id="blinkRate" class="v">-</span></div>
+      <div class="kv"><span class="k">Pursuit</span><span id="smoothPursuit" class="v">-</span></div>
+      <div class="kv"><span class="k">Cognitive Insights:</span><span id="cognitiveInsights" class="v">-</span></div>
+      <div class="hint">Note: This is NOT a medical diagnosis. Report shows pattern-based, non-diagnostic indicators.</div>
+    </aside>
+  </main>
+
+  <footer class="foot">Client-side only — models loaded from <code>/models</code></footer>
+  <!-- Main app script (deferred, runs after face-api loaded) -->
+  <script defer src="/static/script.js"></script>
+</body>
+</html>
